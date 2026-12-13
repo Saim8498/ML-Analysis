@@ -1,0 +1,26 @@
+Exploratory Machine Learning Analysis of Anxiety-Associated Gene Expression in Major Depressive Disorder
+Verified workflow summary (from supplied notebook, manuscript, supporting workbook and CSVs)
+
+Dataset: GSE98793; GPL570 Affymetrix Human Genome U133 Plus 2.0 Array.
+192 whole-blood samples: 64 healthy controls, 64 MDD anxiety-negative, 64 MDD anxiety-positive.
+Primary binary comparison: two MDD groups, n=128, 64 per class.
+Input: supplied processed series-matrix values; no additional expression normalization.
+Candidate list: first column of the "overlapping genes" sheet, 97 unique genes.
+Annotation: split GPL570 multiple-symbol entries on ///; retain candidate matches.
+271 unique mapped probes, median aggregation by gene; 97 genes x 192 samples.
+Subset and transpose: 128 samples x 97 features, label 1 anxiety-positive, 0 anxiety-negative.
+Notebook checks: no missing values, duplicate sample IDs or gene columns, or infinite values.
+CV: RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=20261201).
+Within training splits: SelectKBest(f_classif, k=10); StandardScaler for LR and linear SVM only.
+LogisticRegression(max_iter=2000, random_state=20261201); default C=1, L2, lbfgs as stated in manuscript.
+SVC(kernel="linear", probability=True, random_state=20261201); default C=1.
+RandomForestClassifier(n_estimators=300, random_state=20261201, n_jobs=-1), top-10 features; no scaling.
+Sensitivity analysis: same forest on all 97 genes, no feature selection/scaling.
+DummyClassifier(strategy="most_frequent"), no selection or scaling.
+Evaluation: accuracy, balanced accuracy, ROC-AUC; fold means and SDs, not confidence intervals.
+Feature stability: number of 50 training folds in which a gene was selected / 50 x 100.
+Software as reported: Python 3.14.10; pandas 3.1.2; NumPy 2.5.5; scikit-learn 1.9.1.
+
+Reconstruction requires the original series matrix, platform annotation and 97-gene list (not included in this upload).
+Integrated biological results are summaries of binary slide-18 network-node presence and descriptive slide-17 pathway matches, not independently re-derived from original slides and association CSV.
+Exploratory only: no validated biomarkers, causality, external validation or clinical efficacy established.

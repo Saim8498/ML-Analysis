@@ -1,0 +1,5 @@
+Model,Accuracy_mean,Accuracy_SD,Balanced_accuracy_mean,ROC_AUC_mean,ROC_AUC_SD
+Logistic Regression,0.534585,0.100697,0.534744,0.541529,0.11412
+Linear SVM,0.534492,0.092037,0.534936,0.532081,0.105822
+Random Forest - Top 10,0.579508,0.096281,0.579615,0.610138,0.107829
+Majority Baseline,0.492,0.009798,0.5,0.5,0.0

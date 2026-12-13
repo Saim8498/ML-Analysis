@@ -1,0 +1,2 @@
+Model,Accuracy_mean,Accuracy_SD,Balanced_accuracy_mean,ROC_AUC_mean,ROC_AUC_SD
+Random Forest - All 97,0.596031,0.0971,0.59609,0.60284,0.1117

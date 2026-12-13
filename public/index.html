@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102d3e">
+<title>Exploratory Gene Expression ML | GSE98793</title>
+<meta name="description" content="Exploratory machine learning research on anxiety-associated gene expression in major depressive disorder.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#overview">Skip to content</a>
+<aside id="sidebar" class="sidebar">
+<a href="#overview" class="brand"><span class="brandmark">≋</span><span><b>GENE / ML</b><small>RESEARCH SHOWCASE</small></span></a>
+<div class="navlabel">PROJECT CONTENTS</div>
+<nav aria-label="Project sections">
+<a href="#overview" class="active"><span>01</span> Overview</a>
+<a href="#dataset"><span>02</span> Dataset &amp; preprocessing</a>
+<a href="#workflow"><span>03</span> ML workflow</a>
+<a href="#performance"><span>04</span> Model performance</a>
+<a href="#features"><span>05</span> Feature selection</a>
+<a href="#biology"><span>06</span> Biological interpretation</a>
+<a href="#reproducibility"><span>07</span> Reproducibility</a>
+<a href="#limitations"><span>08</span> Limitations</a>
+</nav>
+<div class="sidefoot"><span class="dot"></span> Completed exploratory analysis<br><small>GSE98793 · GPL570</small></div>
+</aside>
+<div class="shell">
+<header><button id="menu" aria-label="Toggle navigation" aria-expanded="false">☰</button><div class="breadcrumb">Research portfolio <span>/</span> <b>Gene expression &amp; anxiety</b></div><a class="headerlink" href="#reproducibility">Source materials</a></header>
+<main>
+<section id="overview" class="overview">
+<div class="kicker"><span class="tag">TRANSCRIPTOMICS</span><span class="tag">EXPLORATORY ML</span><span class="tag">PUBLIC GEO DATA</span></div>
+<div class="hero">
+<div class="hero-copy"><div class="eyebrow light">RESEARCH PROJECT / GSE98793</div>
+<h1>Exploratory Machine Learning Analysis of Anxiety-Associated Gene Expression in Major Depressive Disorder</h1>
+<p>Can a predefined 97-gene expression panel distinguish anxiety-positive from anxiety-negative patients within an MDD cohort?</p>
+<a class="primary" href="#performance">Explore the results</a><a class="secondary" href="#workflow">View methodology</a></div>
+<div class="hero-art" aria-label="Study cohort: 64 anxiety-positive and 64 anxiety-negative MDD samples; 97 candidate genes" role="img">
+<div class="art-top"><span>PRIMARY COMPARISON</span><span>128 MDD SAMPLES</span></div>
+<div class="cohortvisual"><div class="people-grid positive" id="positiveDots"></div><div class="people-grid negative" id="negativeDots"></div></div>
+<div class="art-labels"><div><b>64</b><span>ANXIETY-POSITIVE</span></div><div><b>64</b><span>ANXIETY-NEGATIVE</span></div></div>
+<div class="art-bottom"><span>97 candidate genes</span><span>Balanced cohort</span></div>
+</div></div>
+<div class="metrics">
+<article><div class="metric-label">Primary cohort</div><strong>128</strong><small>64 samples per class</small></article>
+<article><div class="metric-label">Candidate features</div><strong>97</strong><small>271 mapped probes</small></article>
+<article><div class="metric-label">Cross-validation</div><strong>50</strong><small>5 folds × 10 repetitions</small></article>
+<article><div class="metric-label">Best mean ROC-AUC</div><strong>0.610<span>¹</span></strong><small>Top-10 Random Forest</small></article>
+</div><p class="footnote">¹ Fold SD 0.108. Modest discrimination; not a clinically validated predictor.</p>
+<div class="split intro"><div><div class="eyebrow">RESEARCH QUESTION</div><h2>Looking beyond diagnostic labels.</h2><p>Major depressive disorder (MDD) can co-occur with anxiety. This analysis investigates whether a candidate-restricted gene-expression profile contains a signal associated with anxiety status within MDD.</p></div><div class="panel"><h3>Research objectives</h3><ul class="checklist"><li>Evaluate classification performance across multiple models and a majority-class baseline.</li><li>Assess fold-wise stability of the ANOVA-selected genes.</li><li>Integrate ML stability with supplied network and pathway evidence as exploratory hypotheses.</li></ul></div></div>
+</section>
+<section id="dataset">
+<div class="sectionhead"><div><div class="eyebrow">02 / DATASET</div><h2>From microarray to modelling matrix</h2><p>Public, processed whole-blood gene expression; a predefined candidate set.</p></div><a class="subtle-btn" href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE98793" target="_blank" rel="noopener">GEO: GSE98793</a></div>
+<div class="split"><article class="panel"><h3>Original cohort · 192 samples</h3><div class="cohortbar"><div>64</div><div>64</div><div>64</div></div><div class="legend"><span><i class="swatch muted"></i> Healthy controls</span><span><i class="swatch blue"></i> MDD anxiety-negative</span><span><i class="swatch teal"></i> MDD anxiety-positive</span></div><p>Healthy controls were excluded from the primary classification to focus on anxiety status within MDD rather than distinguishing MDD from health. GEO describes the comorbidity as generalized anxiety disorder.</p><div class="callout">Primary comparison: 128 MDD samples, balanced 1:1.</div></article><article class="panel"><h3>Platform &amp; expression processing</h3><dl><dt>Platform</dt><dd>Affymetrix Human Genome U133 Plus 2.0 (GPL570)</dd><dt>Input</dt><dd>Processed, log-scale whole-blood expression values from the GEO series matrix.</dd><dt>Normalization</dt><dd>No additional expression normalization. StandardScaler is used only within LR and SVM training pipelines.</dd><dt>Quality checks</dt><dd>No missing or infinite values, duplicate sample IDs or duplicate gene columns in X.</dd></dl></article></div>
+<div class="panel funnel"><h3>Probe mapping and feature matrix</h3><div class="funnel-grid"><div><b>54,675</b><span>Expression probes</span></div><div><b>271</b><span>Mapped unique probes</span></div><div><b>97 × 192</b><span>Gene × sample matrix</span></div><div><b>128 × 97</b><span>Primary ML matrix</span></div></div><p>GPL570 probe IDs were matched to gene symbols. Multiple symbols were split at <code>///</code>, trimmed and matched to the 97 predefined candidates. Multiple probes per gene were aggregated using their median expression. The MDD samples were selected and transposed for modelling.</p></div>
+</section>
+<section id="workflow"><div class="sectionhead"><div><div class="eyebrow">03 / MACHINE LEARNING</div><h2>A leakage-aware evaluation workflow</h2><p>Fold-specific selection and training, followed by evaluation on held-out samples.</p></div></div>
+<div class="panel"><div class="pipeline" id="pipeline"></div><div class="callout"><b>Key methodological safeguard:</b> ANOVA F-test (SelectKBest, k=10) was fitted only on each training split, never using the held-out fold for selection. LR and SVM scaling was also fitted only within training folds.</div></div>
+<div class="split"><article class="panel"><h3>Repeated stratified 5-fold CV</h3><div class="cv-diagram" id="cvDiagram"></div><div class="legend"><span><i class="swatch teal"></i> Training folds</span><span><i class="swatch blue"></i> Held-out fold</span></div><p>Five folds are cycled so each is held out once; this process is repeated ten times with stratification. The illustration represents fold positions, not actual sample allocations. Total: 50 evaluations per model.</p></article><article class="panel"><h3>Model configurations</h3><div class="models-list">
+<div><b>Logistic Regression</b><span>Top 10 → StandardScaler → LR, max_iter=2000</span></div><div><b>Linear SVM</b><span>Top 10 → StandardScaler → SVC, linear kernel, probability=True</span></div><div><b>Random Forest · Top 10</b><span>Top 10 → 300 trees; no scaling</span></div><div><b>Random Forest · All 97</b><span>300 trees; no selection or scaling</span></div><div><b>Majority baseline</b><span>DummyClassifier, most_frequent</span></div></div></article></div>
+</section>
+<section id="performance"><div class="sectionhead"><div><div class="eyebrow">04 / RESULTS</div><h2>Model performance</h2><p>Mean scores over 50 evaluation folds. Toggle a metric to compare models.</p></div><a class="subtle-btn" href="data/model_performance.csv" download>Download primary CSV</a></div>
+<div class="panel performance-panel"><div class="paneltop"><div><h3 id="metricTitle">ROC-AUC across models</h3><p class="muted-text" id="metricDesc">Discrimination across decision thresholds.</p></div><div class="tabs" role="group" aria-label="Performance metric"><button data-metric="ROC_AUC" aria-pressed="true">ROC-AUC</button><button data-metric="Accuracy" aria-pressed="false">Accuracy</button><button data-metric="Balanced_accuracy" aria-pressed="false">Balanced accuracy</button></div></div><div id="performanceChart"></div><div class="legend"><span><i class="swatch teal"></i> Primary models</span><span><i class="swatch blue"></i> Sensitivity model</span><span><i class="swatch muted"></i> Majority baseline</span><span>— Fold mean ± SD</span></div><p class="footnote">SD describes variability across repeated folds, not a confidence interval. All chart axes span 0–1.</p></div>
+<div class="panel"><div class="paneltop"><h3>Verified performance summary</h3><a class="textlink" href="data/rf_all_97_sensitivity.csv" download>All-97 CSV</a></div><div class="table-wrap"><table id="performanceTable"><caption>Mean ± standard deviation; CSV precision retained for means, accuracy SD and AUC SD. Balanced-accuracy SD is from the notebook output (4 decimals).</caption><thead><tr><th>Model</th><th>Accuracy</th><th>Balanced accuracy</th><th>ROC-AUC</th></tr></thead><tbody></tbody></table></div></div>
+<div class="split"><article class="insight"><div class="eyebrow">HIGHEST MEAN ROC-AUC</div><h3>0.610138 <small>Top-10 RF</small></h3><p>The selected-feature Random Forest had slightly better mean ROC-AUC than the all-gene forest (0.602840).</p></article><article class="insight blue-insight"><div class="eyebrow">HIGHEST MEAN ACCURACY</div><h3>0.596031 <small>All-97 RF</small></h3><p>The all-gene forest had slightly higher accuracy than top-10 RF (0.579508). Differences do not establish a clear advantage.</p></article></div>
+</section>
+<section id="features"><div class="sectionhead"><div><div class="eyebrow">05 / FEATURE STABILITY</div><h2>Which genes recur across training folds?</h2><p>40 of 97 candidates were selected at least once; 57 were never selected.</p></div><a href="data/feature_selection_frequency.csv" download class="subtle-btn">Download frequencies</a></div>
+<div class="panel"><div class="paneltop"><div><h3>Ranked selection frequency</h3><p class="muted-text">Number of top-10 selections ÷ 50 × 100</p></div><div class="filters"><label for="geneSearch" class="sr-only">Search gene</label><input id="geneSearch" placeholder="Search gene symbol" type="search"><label for="geneLimit" class="sr-only">Number of genes</label><select id="geneLimit"><option value="10">Top 10</option><option value="40">All 40 selected genes</option></select></div></div><div class="geneaxis"><span>Gene</span><div><span>0%</span><span>50%</span><span>100%</span></div><span>Folds</span></div><div id="geneChart"></div><p id="geneStatus" class="footnote" aria-live="polite"></p></div>
+<div class="split"><article class="insight"><div class="eyebrow">MOST CONSISTENT FEATURE</div><h3>RORA · 100%</h3><p>RORA appeared in all 50 training-fold top-10 selections. CTSD followed with 46/50, and GRM1 with 41/50.</p></article><article class="panel"><h3>How to interpret frequency</h3><p>Each fold has 10 feature-selection slots, yielding 500 selections over 50 folds. Frequency measures consistency under this resampling scheme. It is not an effect size, p-value, individual gene predictive accuracy, or causal evidence.</p></article></div>
+</section>
+<section id="biology"><div class="sectionhead"><div><div class="eyebrow">06 / BIOLOGICAL INTERPRETATION</div><h2>Integrating distinct evidence layers</h2><p>Exploratory gene prioritisation, not biomarker validation.</p></div><a class="subtle-btn" href="data/integrated_candidate_summary.csv" download>Download candidate summary</a></div>
+<div class="three"><article class="panel layer"><span class="layer-id">ML</span><h3>Feature selection</h3><p>Frequency of ANOVA selection across the 50 training folds.</p></article><article class="panel layer"><span class="layer-id">PPI</span><h3>Network representation</h3><p>Binary presence in the slide-18 network visual, not numerical centrality or hub rank.</p></article><article class="panel layer"><span class="layer-id">PATH</span><h3>Descriptive association</h3><p>Gene-to-term matches to slide-17 enrichment terms. Not a gene-specific enrichment test.</p></article></div>
+<div class="split"><article class="insight"><div class="eyebrow">PRIMARY CONVERGENT HYPOTHESIS</div><h3>DRD2</h3><div class="evidence-line"><b>68%</b> ML <b>Present</b> network <b>24</b> matches</div><p>Broad descriptive overlap with dopamine and neurotransmission-related terms; retained as a hypothesis for follow-up.</p></article><article class="insight blue-insight"><div class="eyebrow">PRIMARY CONVERGENT HYPOTHESIS</div><h3>NR3C1</h3><div class="evidence-line"><b>70%</b> ML <b>Present</b> network <b>1</b> match</div><p>High ML stability and network presence, but limited pathway overlap (positive regulation of neuron death).</p></article></div>
+<div class="panel"><div class="paneltop"><h3>Integrated candidate evidence</h3><div class="filters"><label class="sr-only" for="evidenceFilter">Evidence filter</label><select id="evidenceFilter"><option value="all">All 11 candidates</option><option value="present">Network present</option><option value="absent">Network absent</option></select></div></div><div class="table-wrap"><table id="evidenceTable"><thead><tr><th>Gene</th><th>ML selection</th><th>Network node</th><th>Matched terms</th><th>Interpretation</th></tr></thead><tbody></tbody></table></div><p class="footnote">Absent means not represented in the supplied visual, not absent from biology. Zero matches means no match within this specific descriptive cross-reference. Evidence is taken from the supplied integration summaries.</p></div>
+</section>
+<section id="reproducibility"><div class="sectionhead"><div><div class="eyebrow">07 / METHODS &amp; REPRODUCIBILITY</div><h2>Reproducible analysis configuration</h2><p>Supplied notebook execution output and manuscript methods.</p></div><a href="data/workflow.txt" download class="subtle-btn">Download workflow summary</a></div>
+<div class="metrics software"><article><span>Python</span><strong>3.14.10</strong></article><article><span>pandas</span><strong>3.1.2</strong></article><article><span>NumPy</span><strong>2.5.5</strong></article><article><span>scikit-learn</span><strong>1.9.1</strong></article></div>
+<div class="split"><article class="panel"><h3>Cross-validation configuration</h3><pre><code>RepeatedStratifiedKFold(
+    n_splits=5,
+    n_repeats=10,
+    random_state=20261201
+)
+
+SelectKBest(f_classif, k=10)</code></pre><p>Logistic Regression: C=1.0, L2 regularisation, lbfgs solver (defaults stated in manuscript). SVM: C=1.0. The three fitted model types use random_state=20261201; both forests use 300 trees.</p></article><article class="panel"><h3>Source &amp; reconstruction notes</h3><p>Metrics were reconciled across the supplied output notebook, manuscript and supporting tables, including the four result CSVs. The original series matrix, platform annotation, full 97-gene source list, slide figures and association CSV are not included in the uploaded package. Full rerun and fresh biological re-derivation require those inputs.</p><p>The integration report describes additional workbook sheets not present in the uploaded supporting workbook; only the supplied 11-candidate summary is displayed.</p></article></div>
+<div class="panel"><h3>Data and reference links</h3><div class="resources"><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE98793" target="_blank" rel="noopener"><b>GSE98793</b><span>GEO series record</span></a><a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL570" target="_blank" rel="noopener"><b>GPL570</b><span>Affymetrix platform record</span></a><a href="data/workflow.txt" target="_blank" rel="noopener"><b>Workflow summary</b><span>View text configuration</span></a><a href="https://scikit-learn.org/stable/" target="_blank" rel="noopener"><b>scikit-learn</b><span>Documentation referenced by manuscript</span></a></div></div>
+</section>
+<section id="limitations"><div class="sectionhead"><div><div class="eyebrow">08 / LIMITATIONS</div><h2>What this study can — and cannot — conclude</h2><p>Appropriate boundaries for hypothesis-generating research.</p></div></div>
+<div class="limitations">
+<article><b>Small cohort</b><p>128 MDD samples, 64 per class, restrict the available training and evaluation data.</p></article><article><b>Modest predictive performance</b><p>The highest mean ROC-AUC is approximately 0.61, insufficient to establish a reliable clinical predictor.</p></article><article><b>Correlated evaluation folds</b><p>Repeated cross-validation reuses participants. Fold SD is not an independent-sample confidence interval.</p></article><article><b>Selection is not causality</b><p>Frequency depends on the dataset, candidate panel and modelling process; it does not demonstrate causality or significance.</p></article><article><b>No independent external validation</b><p>A separate cohort is needed to test generalisability and support any biomarker claim.</p></article><article><b>No clinical efficacy evidence</b><p>This analysis does not establish biological activity, safety or clinical efficacy of any polyherbal formulation.</p></article></div>
+<div class="conclusion"><div class="eyebrow light">CONCLUSION</div><h3>A foundation for follow-up, not a clinical tool.</h3><p>DRD2 and NR3C1 remain primary convergent hypotheses, while RORA, CTSD, GRM1, ABCB1 and GNAO1 stand out as ML-stability candidates. The biological evidence is descriptive and the classification performance modest. Further independent and mechanistic investigation is necessary.</p></div>
+</section>
+<footer><b>GENE / ML</b><span>Exploratory scientific project · GSE98793 · Results from supplied project files</span><a href="#overview">Back to top</a></footer>
+</main></div>
+<script type="module" src="app.js"></script>
+</body></html>

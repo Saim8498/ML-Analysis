@@ -1,0 +1,12 @@
+Gene,ML_selection_percent,Slide18_network_node,Slide17_descriptive_matched_terms,Interpretation
+DRD2,68,Present,24,Primary convergent hypothesis; descriptive pathway overlap
+NR3C1,70,Present,1,Primary convergent hypothesis; limited matched pathway overlap
+EGFR,16,Present,2,Secondary three-layer candidate; low ML frequency
+AKT1,6,Present,3,Secondary three-layer candidate; low ML frequency
+GRIN2B,2,Present,10,Secondary three-layer candidate; very low ML frequency
+STAT3,2,Present,3,Secondary three-layer candidate; very low ML frequency
+RORA,100,Absent,0,ML-stability candidate
+CTSD,92,Absent,0,ML-stability candidate
+GRM1,82,Absent,0,ML-stability candidate
+ABCB1,76,Absent,0,ML-stability candidate
+GNAO1,76,Absent,0,ML-stability candidate
